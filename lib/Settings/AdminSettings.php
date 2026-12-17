@@ -20,7 +20,7 @@ class AdminSettings implements ISettings {
 	}
 
 	public function getSection(): string {
-		return 'additional';
+		return 'retention-normalize-mtime';
 	}
 
 	public function getPriority(): int {

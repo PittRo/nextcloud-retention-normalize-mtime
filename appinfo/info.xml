@@ -27,14 +27,15 @@ This app normalizes the mtime to the actual upload time, ensuring files are reta
 - Error-only logging
 - Shutdown handler with DB fallback for reliability
   ]]></description>
-  <version>1.3.0</version>
+  <version>1.4.0</version>
   <licence>agpl</licence>
   <author>Pitt Roscher</author>
   <namespace>RetentionNormalizeMtime</namespace>
   <dependencies>
-    <nextcloud min-version="32" max-version="32"/>
+    <nextcloud min-version="32" max-version="34"/>
   </dependencies>
   <settings>
+    <admin-section>OCA\RetentionNormalizeMtime\Settings\AdminSection</admin-section>
     <admin>OCA\RetentionNormalizeMtime\Settings\AdminSettings</admin>
   </settings>
 </info>

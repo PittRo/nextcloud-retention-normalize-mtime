@@ -1,41 +1,51 @@
 (function() {
 	'use strict';
 
-	$(document).ready(function() {
-		$('#retention-save-settings').on('click', function() {
-			const button = $(this);
-			const msg = $('#retention-settings-msg');
-			
-			button.prop('disabled', true);
-			msg.text('Saving...').removeClass('success error');
-			
-			const limitToGroup = $('#limit-to-group').val();
-			const limitToPrefix = $('#limit-to-prefix').val();
+	function initialize() {
+		const button = document.getElementById('retention-save-settings');
+		const msg = document.getElementById('retention-settings-msg');
+		if (!button || !msg) {
+			return;
+		}
 
-			const saveSetting = function(key, value) {
-				return $.ajax({
-					url: OC.generateUrl('/apps/retention-normalize-mtime/settings'),
+		button.addEventListener('click', async function() {
+			button.disabled = true;
+			msg.textContent = 'Saving...';
+			msg.classList.remove('success', 'error');
+
+			async function saveSetting(key, value) {
+				const response = await fetch(OC.generateUrl('/apps/retention-normalize-mtime/settings'), {
 					method: 'POST',
-					data: {
-						key: key,
-						value: value,
-					},
+					credentials: 'same-origin',
+					headers: { requesttoken: OC.requestToken },
+					body: new URLSearchParams({ key, value }),
 				});
-			};
-			
-			Promise.all([
-				saveSetting('limit_to_group', limitToGroup),
-				saveSetting('limit_to_prefix', limitToPrefix)
-			]).then(function() {
-				msg.show().text('Settings saved successfully').addClass('success');
-				button.prop('disabled', false);
-				setTimeout(function() {
-					msg.fadeOut();
-				}, 3000);
-			}).catch(function(error) {
-				msg.text('Error saving settings: ' + error).addClass('error');
-				button.prop('disabled', false);
-			});
+				if (!response.ok) {
+					throw new Error('HTTP ' + response.status);
+				}
+				const result = await response.json();
+				if (result.status !== 'success') {
+					throw new Error(result.message || 'Saving failed');
+				}
+			}
+
+			try {
+				await saveSetting('limit_to_group', document.getElementById('limit-to-group').value);
+				await saveSetting('limit_to_prefix', document.getElementById('limit-to-prefix').value);
+				msg.textContent = 'Settings saved successfully';
+				msg.classList.add('success');
+			} catch (error) {
+				msg.textContent = 'Error saving settings: ' + error.message;
+				msg.classList.add('error');
+			} finally {
+				button.disabled = false;
+			}
 		});
-	});
+	}
+
+	if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', initialize, { once: true });
+	} else {
+		initialize();
+	}
 })();

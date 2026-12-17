@@ -32,6 +32,6 @@ script('retention-normalize-mtime', 'admin');
 		</p>
 
 		<button id="retention-save-settings" class="button primary"><?php p($l->t('Save')); ?></button>
-		<span id="retention-settings-msg" class="msg"></span>
+		<span id="retention-settings-msg" class="msg" role="status" aria-live="polite"></span>
 	</div>
 </div>
